@@ -772,7 +772,7 @@ function doLogin0(){
   const name=lu.value.trim().replace(/\s+/g,' ');
   if(!/^[A-Za-z0-9 ._-]{2,16}$/.test(name)){le.textContent='Pick a pilot name (2–16 letters or numbers)';return}
   if(Date.now()<loginLock){le.textContent='Too many tries. Wait '+Math.ceil((loginLock-Date.now())/1000)+'s.';return}
-  {const bn=getBan(name);if(bn&&name.toLowerCase()!==DEV_USER){le.textContent='🚫 This pilot is banned'+(bn.r?': '+bn.r:'')+'.';return}}
+  {const bn=getBan(name);if(bn&&name.toLowerCase()!==DEV_USER){banWall(bn.r);le.textContent='🚫 This pilot is banned'+(bn.r?': '+bn.r:'')+'.';return}}
   {const db=getDevBan();if(db&&name.toLowerCase()!==DEV_USER){le.textContent=banMsg('This device is',db.r);return}}
   const s=acctStatus(),cr=lMode==='create',dev=!cr&&s==='dev',pw=lp.value;
   const bad=m=>{le.textContent=m;lp.value='';lp2.value='';if(++loginFails>=5){loginFails=0;loginLock=Date.now()+30000;le.textContent='Too many tries. Wait 30s.'}};
@@ -980,6 +980,50 @@ function decodeTrade(code,key){
 const $=id=>document.getElementById(id);
 const trEl=$('trade'),tkind=$('tkind'),tamt=$('tamt'),tval=$('tval'),tto=$('tto'),tout=$('tout'),tin=$('tin'),tmsg=$('tmsg'),tnote=$('tnote');
 function tmsgSet(m,ok){tmsg.textContent=m;tmsg.style.color=ok?'#80ffdb':'#ff7a8f'}
+/* ---------- BAN WALL (a banned pilot sees a full screen that stays until a dev lifts the ban) ---------- */
+function banWall(reason){
+  if(document.getElementById('banwall'))return;
+  const d=document.createElement('div');d.id='banwall';
+  d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#05060f;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#ffb3c0;font-family:system-ui,sans-serif';
+  const a=document.createElement('div');a.style.cssText='font-size:56px';a.textContent='🚫';
+  const b=document.createElement('div');b.style.cssText='font-size:24px;font-weight:700;margin-top:8px';b.textContent='YOU ARE BANNED';
+  const c=document.createElement('div');c.style.cssText='font-size:15px;color:#cfd8e6;margin-top:12px';c.textContent=reason?'Reason: '+reason:'';
+  const e=document.createElement('div');e.style.cssText='font-size:13px;color:#8aa;margin-top:18px';e.textContent='This screen stays until a dev lifts the ban.';
+  d.append(a,b,c,e);document.body.appendChild(d);
+}
+['keydown','keyup','keypress','pointerdown','pointerup','pointermove','click','wheel','touchstart','touchend','contextmenu'].forEach(ev=>addEventListener(ev,e=>{if(document.getElementById('banwall')){e.stopImmediatePropagation();e.preventDefault()}},true));
+function banCheckWall(n){
+  if(!n||n.toLowerCase()===DEV_USER)return;
+  const local=getBan(n)||getDevBan();
+  if(local)banWall(local.r);
+  Promise.all([netBanGet(n,4000),netDevBanGet(4000)]).then(([v,dv])=>{
+    const b=v||dv;
+    if(b){if(v)setBan(n,v.r||'');if(dv)setDevBan(dv.r,dv.t);banWall(b.r);return}
+    if(local){clearBan(n);clearDevBan();const w=document.getElementById('banwall');if(w)w.remove()}
+  }).catch(()=>{});
+}
+setTimeout(()=>{try{banCheckWall(localStorage.getItem('starfall_last')||'')}catch(e){}},1500);
+setInterval(()=>{if(document.getElementById('banwall')){try{banCheckWall(localStorage.getItem('starfall_last')||'')}catch(e){}}},15000);
+/* ---------- DEV: every pilot saved on this browser, with progress and a ban button ---------- */
+function devPilotRows(bl){
+  if(!isDev)return;
+  const h=document.createElement('div');h.style.cssText='margin:12px 0 4px;font-size:13px;color:#ffd166;font-weight:700';h.textContent='ALL PILOTS ON THIS BROWSER';bl.appendChild(h);
+  const rows=[];
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('starfall_save_')!==0)continue;const n=k.slice(14);if(n===DEV_USER)continue;
+    let o={};try{o=JSON.parse(localStorage.getItem(k))||{}}catch(e){}
+    const jets=Array.isArray(o.owned)?o.owned.filter(Boolean).length:Object.keys(o.owned||{}).length;
+    rows.push({n,lv:o.lv|0,bank:o.bank|0,jets,camp:o.camp|0,best:((o.mb||{}).endless)|0,ban:!!getBan(n)})}}catch(e){}
+  rows.sort((a,b)=>a.n.localeCompare(b.n));
+  if(!rows.length){const e=document.createElement('div');e.textContent='No pilots saved on this browser yet.';bl.appendChild(e);return}
+  for(const x of rows){
+    const d=document.createElement('div');d.style.cssText='margin:4px 0;padding:6px 10px;border:1px solid #2b3a8f;border-radius:8px;font-size:12px';
+    const t=document.createElement('div');t.textContent=(x.ban?'🚫 ':'')+x.n+'  ·  Lv '+x.lv+'  ·  🪙 '+x.bank.toLocaleString()+'  ·  jets '+x.jets+'  ·  campaign '+x.camp+'  ·  best '+x.best.toLocaleString();
+    const b=document.createElement('button');b.textContent=x.ban?'Unban':'Ban';b.style.cssText='margin-top:4px;padding:4px 10px;border:0;border-radius:6px;background:'+(x.ban?'#26306e':'#8a2a3a')+';color:#fff;cursor:pointer';
+    b.onclick=()=>{if(x.ban){clearBan(x.n);netBanClear(x.n).then(()=>tmsgSet('Unbanned '+x.n,true),e=>tmsgSet('Unbanned '+x.n+' on this browser only ('+netErr(e)+')')).then(banList)}
+      else{$('bnm').value=x.n;if(!$('brs').value.trim())$('brs').value='Banned by a dev';banPilot()}};
+    d.append(t,b);bl.appendChild(d);
+  }
+}
 function banList(){
   const bl=$('blist'),db=netDbOrNull();
   const draw=(L,note)=>{
@@ -991,6 +1035,7 @@ function banList(){
       const u=document.createElement('button');u.textContent='Unban';u.style.cssText='padding:4px 10px;border:0;border-radius:6px;background:#26306e;color:#fff;cursor:pointer';
       u.onclick=()=>{clearBan(x.n);netBanClear(x.n).then(()=>tmsgSet('Unbanned '+x.n+' everywhere',true),e=>tmsgSet('Unbanned '+x.n+' on this browser only ('+netErr(e)+')')).then(banList)};
       d.appendChild(u);bl.appendChild(d)}
+    devPilotRows(bl);
   };
   const loc=listBans().map(n=>{const b=getBan(n);return{n,r:b&&b.r,on:false}});
   if(!db){draw(loc,{t:'⚠ Not connected to the online service. Bans here only work in this browser.',bad:1});return}
@@ -1155,7 +1200,7 @@ try{lu.value=localStorage.getItem('starfall_last')||''}catch(e){}
 updatePw();setTimeout(()=>{try{lu.focus()}catch(e){}},50);
 addEventListener('pagehide',saveAll);
 setInterval(()=>{if(pkey&&state!=='login'&&!document.hidden){saveAll();flashSaved()}},10000);
-function banPoll(){if(!pkey||state==='login'||document.hidden||pkey===DEV_USER||isDev)return;const who=pkey;Promise.all([netBanGet(who,4000),netDevBanGet(4000)]).then(([v,dv])=>{if(pkey!==who)return;const b=v||dv;if(!b)return;if(v)setBan(who,v.r||'');if(dv)setDevBan(dv.r,dv.t);logout();le.textContent=banMsg('You have been',b.r)})}
+function banPoll(){if(!pkey||state==='login'||document.hidden||pkey===DEV_USER||isDev)return;const who=pkey;Promise.all([netBanGet(who,4000),netDevBanGet(4000)]).then(([v,dv])=>{if(pkey!==who)return;const b=v||dv;if(!b)return;if(v)setBan(who,v.r||'');if(dv)setDevBan(dv.r,dv.t);logout();banWall(b.r);le.textContent=banMsg('You have been',b.r)})}
 setInterval(banPoll,20000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveAll()});
 
