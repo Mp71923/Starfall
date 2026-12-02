@@ -4969,7 +4969,7 @@ function netMe(){
   if(state==='boatmode')return{nm:user||'Pilot',id:NET.id,j:0,x:NV.x/NV.mapW,y:NV.y/NV.mapH,a:NV.a,st:'naval',sc:NV.score|0,w:NV.wave|0,m:'naval',dead:!!NV.over};
   const run=(state==='play'||state==='pause')&&P;
   const pj=run?PJ():(state==='cmap'&&CM.p&&CM.p.j!=null?CM.p.j:jetSel),cu=CUST[pj];
-  return{nm:user||'Pilot',id:NET.id,j:pj|0,cu:cu?[cu.h|0,cu.a|0,cu.d|0]:0,tl:run?Math.round((P.tilt||0)*10)/10:0,x:run?Math.round(P.x/W*1000)/1000:.5,y:run?Math.round(P.y/H*1000)/1000:.85,st:run?'play':'menu',sc:run?(score|0):0,w:run?(wave|0):0,m:gameMode,dead:!!(run&&P.dead),bl:netBul(run),sh:state==='cmap'&&CM.shNet&&CM.shNet.length?CM.shNet.map(q=>q.slice(0,4)):0,tm:bfTeam(),cs:state==='cmap'?bfMine():0,cm:state==='cmap'&&CM.p?[Math.round(CM.p.x),Math.round(CM.p.y),Math.round(CM.p.a*100)/100,(hq.cmcur|0),CM.capN|0,CM.landed?1:0,CM.ship?shipSel+1:0,CM.ship?shipPaintOf(shipSel):0,cmDived()?1:0,CM.veh==='heli'?1:CM.veh==='cargo'?2:0]:0};
+  return{nm:user||'Pilot',id:NET.id,j:pj|0,cu:cu?[cu.h|0,cu.a|0,cu.d|0]:0,tl:run?Math.round((P.tilt||0)*10)/10:0,x:run?Math.round(P.x/W*1000)/1000:.5,y:run?Math.round(P.y/H*1000)/1000:.85,st:run?'play':'menu',sc:run?(score|0):0,w:run?(wave|0):0,m:gameMode,dead:!!(run&&P.dead),bl:netBul(run),sh:state==='cmap'&&CM.shNet&&CM.shNet.length?CM.shNet.map(q=>q.slice(0,4)):0,tm:bfTeam(),cs:state==='cmap'?bfMine():0,cm:state==='cmap'&&CM.p?[Math.round(CM.p.x),Math.round(CM.p.y),Math.round(CM.p.a*100)/100,(hq.cmcur|0),CM.capN|0,CM.landed?1:0,CM.ship?shipSel+1:0,CM.ship?shipPaintOf(shipSel):0,cmDived()?1:0,CM.veh==='heli'?1:CM.veh==='cargo'?2:0,CM.ownKey|0]:0};
 }
 function netSend(force){if(!NET.ref||!NET.role)return;const me=netMe(),k=JSON.stringify(me);if(!force&&k===NET.last)return;NET.last=k;NET.ref.child(NET.role).set(me).catch(()=>{})}
 function netSess(){try{if(NET.code)sessionStorage.setItem('sf_net',JSON.stringify({c:NET.code,r:NET.role}));else sessionStorage.removeItem('sf_net')}catch(e){}}
@@ -7438,7 +7438,7 @@ function cmOpen(){
   for(const b of CM.bases){b.team=b.t0;b.hp=100;if(b.t0===1&&sv.cap.includes(b.id))b.team=0;b.up=Object.assign({sam:0,rad:0,hng:0},(sv.up||{})[b.id]||{});if(b.team===0&&sv.hp&&sv.hp[b.id]!=null)b.hp=sv.hp[b.id];if(b.team===1)cmGenTargets(b);else b.targets=[]}
   const sunk=sv.sunk||{};
   CM.ships=CM.shipDef.map((d,i)=>{const tk=1+(d.reg|0)*.5;const SP=[['carrier',130,40,8,150],['bship',100,32,6,100],['dest',90,28,4,70],['cruiser',85,26,4,60],['sub',85,26,3,80],['boat',66,22,3,40]][i%6];return({type:'ship',i,sp:SP,rw:Math.round(SP[4]*tk),r:SP[2],hp:SP[3]*tk,max:SP[3]*tk,dead:!!(sunk[i]&&Date.now()-sunk[i]<240000),deadAt:sunk[i]||0,sink:0,fl:0,cd:2+Math.random()*3,sam:4+Math.random()*4,launch:6+Math.random()*6,b:null,cx:d.cx,cy:d.cy,ph:d.ph,dir:d.dir,x:d.cx,y:d.cy,a:0})});
-  Object.assign(CM,{tfPick:false,flash:[],scorch:[],guide:false,veh:null,para:[],sq:[],crates:[],res:[],resT:null,ace2T:null,cmdCd:[0,0,0],arty:[],scanT:0,tk:null,refuel:0,opDone:0,vol:{},lava:[],race:null,raceT:null,gc:{},etr:[],etrT:null,torps:[],tCd:0,dive:0,o2:100,kr:null,st:null,cv:null,chest:null,grab:0,krT:null,stT2:null,cvT:null,shNet:[],shSeen:{},shells:[],aaFx:[],shCd:0,aaCd:0,hitT:0,ship:0,tf:null,tfJ:null,santa:null,gifts:[],slT:null,bfs:{k:0,b:0,p:0,o:0,d:0},areaMax:Math.max(1,sv.area|0),zoneA:0,wx:cmPickWx(),fs:[],sams:[],boss:null,aceT:0,aceR:sv.aceR||[],bossR:sv.bossR||[],wonR:sv.won||[],ur:Math.max(sv.ur|0,isDev?CM_TH.length-1:0),lastTh:-1,al:[],ab:[],bank0:bank,sumCd:0,tut:hq.cmtut?-1:0,stT:0,flares:[],emis:[],pops:[],flrCd:0,mWarn:0,boomT:0,fuel:100,alt:0,vsi:0,yaw:0,lock:0,aaw:0,storm:false,flashL:0,air:[],eb:[],pb:[],bombs:[],miss:[],fx:[],rings:[],inv:null,roam:0,pause:false,map:false,landed:false,land:null,crash:0,warn:0,target:null,banner:'',bannerT:0,won:false});
+  Object.assign(CM,{vu:null,va:null,ownKey:0,shareTold:0,tfPick:false,flash:[],scorch:[],guide:false,veh:null,para:[],sq:[],crates:[],res:[],resT:null,ace2T:null,cmdCd:[0,0,0],arty:[],scanT:0,tk:null,refuel:0,opDone:0,vol:{},lava:[],race:null,raceT:null,gc:{},etr:[],etrT:null,torps:[],tCd:0,dive:0,o2:100,kr:null,st:null,cv:null,chest:null,grab:0,krT:null,stT2:null,cvT:null,shNet:[],shSeen:{},shells:[],aaFx:[],shCd:0,aaCd:0,hitT:0,ship:0,tf:null,tfJ:null,santa:null,gifts:[],slT:null,bfs:{k:0,b:0,p:0,o:0,d:0},areaMax:Math.max(1,sv.area|0),zoneA:0,wx:cmPickWx(),fs:[],sams:[],boss:null,aceT:0,aceR:sv.aceR||[],bossR:sv.bossR||[],wonR:sv.won||[],ur:Math.max(sv.ur|0,isDev?CM_TH.length-1:0),lastTh:-1,al:[],ab:[],bank0:bank,sumCd:0,tut:hq.cmtut?-1:0,stT:0,flares:[],emis:[],pops:[],flrCd:0,mWarn:0,boomT:0,fuel:100,alt:0,vsi:0,yaw:0,lock:0,aaw:0,storm:false,flashL:0,air:[],eb:[],pb:[],bombs:[],miss:[],fx:[],rings:[],inv:null,roam:0,pause:false,map:false,landed:false,land:null,crash:0,warn:0,target:null,banner:'',bannerT:0,won:false});
   const b=CM.bases.find(x=>x.id===sv.at&&x.team===0)||CM.bases[0];
   CM.last=b;CM.th=b.reg|0;CM.lastTh=CM.th;hq.cmcur=0;const j=JETS[PJ()];
   CM.p={x:b.x,y:b.y+60,a:0,thr:1,spd:200,j:PJ(),max:6+(j.hp|0)*2+(pHas('hp')?3:0)+jupLv(CM_J_IDX(),'arm')*2,hp:0,inv:2,bombs:0,miss:0};
@@ -8283,7 +8283,7 @@ function cmInstruments(){
   lamp(0,'WARN',(p.hp/p.max<.35||CM.fuel<25)&&bl,'#ff5a5a');lamp(1,'LOCK',CM.lock>0&&bl,'#ff5a5a');lamp(2,'AA',CM.aaw>0,'#ffb347');lamp(3,'STORM',CM.storm,'#c28bff');
 }
 /* maps zoom to the regions you have unlocked (plus the next one) */
-function cmMapBox(){let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;const U=Math.min(CM_TH.length-1,(CM.ur|0)+1);for(let r=0;r<=U;r++){const O=cmRegO(r);bx0=Math.min(bx0,O.ox);by0=Math.min(by0,O.oy);bx1=Math.max(bx1,O.ox+CM_SZ);by1=Math.max(by1,O.oy+CM_SZ)}
+function cmMapBox(){let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9;const U=Math.min(CM_TH.length-1,(CM.vu!=null?CM.vu:CM.ur|0)+1);for(let r=0;r<=U;r++){const O=cmRegO(r);bx0=Math.min(bx0,O.ox);by0=Math.min(by0,O.oy);bx1=Math.max(bx1,O.ox+CM_SZ);by1=Math.max(by1,O.oy+CM_SZ)}
   const span=Math.max(bx1-bx0,by1-by0);return{span,x0:(bx0+bx1)/2-span/2,y0:by0}}
 function cmMapOpen(){if(!CM.mapZ){CM.mapZ=2}CM.mapCx=CM.p.x;CM.mapCy=CM.p.y;CM.mapDrag=null;CM.mapPts={}}
 function cmHov(x,y,r){return Math.hypot(CM.mx-x,CM.my-y)<r}
@@ -8375,7 +8375,7 @@ function cmMapKeyDraw(G){btn(cmMapKeyBtn(),'🔑','#ffd24a','rgba(0,0,0,.6)',14)
     else if(q[0]==='fog'){ctx.fillStyle='rgba(150,150,160,.55)';ctx.fillRect(ix-6,y-5,12,10)}
     ctx.restore();if(q[0]==='emo')text(q[1],ix,y+4,fs+1,'#fff','center');text(q[q.length-1],tx,y+4,fs,'#dfe6f5','left','700')})}
 /* the new things, drawn on the TAB map */
-function cmMapExtras(x0,y0,k){const U=CM.ur|0,em=(t,x,y,s)=>text(t,x0+x*k,y0+y*k+4,s||12,'#fff','center');
+function cmMapExtras(x0,y0,k){const U=CM.vu!=null?CM.vu:CM.ur|0,em=(t,x,y,s)=>text(t,x0+x*k,y0+y*k+4,s||12,'#fff','center');
   CM.isl.forEach(I=>{if(I.k==='volcano'&&!I.b&&cmRegAt(I.x,I.y)<=U)em('🌋',I.x,I.y,9)});
   if(CM.wr)for(const w of CM.wr)if(!CM.wrGot.includes(w.id)&&cmInZone(w.x,w.y)){ctx.fillStyle='#ffd24a';ctx.fillRect(x0+w.x*k-1.5,y0+w.y*k-1.5,3,3)}
   if(CM.cv){for(const c of CM.cv.ships)if(!c.dead&&!c.home){ctx.fillStyle='#6fe39a';ctx.fillRect(x0+c.x*k-3,y0+c.y*k-3,6,6)}}
@@ -8384,7 +8384,7 @@ function cmMapExtras(x0,y0,k){const U=CM.ur|0,em=(t,x,y,s)=>text(t,x0+x*k,y0+y*k
   if(CM.race){const g=CM.race.rings[CM.race.i];if(g)em('🏁',g.x,g.y,13)}if(CM.tk)em('⛽',CM.tk.x,CM.tk.y,12);
   if(CM.st){ctx.strokeStyle='rgba(200,210,230,.6)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x0+CM.st.x*k,y0+CM.st.y*k,CM.st.r*k,0,6.283);ctx.stroke()}}
 function cmDrawMap(){
-  const p=CM.p,G=cmMapGeom(),x0=G.x0,y0=G.y0,ms=G.ms,k=G.k,px=G.px,py=G.py,U=CM.ur|0;
+  const p=CM.p,G=cmMapGeom(),x0=G.x0,y0=G.y0,ms=G.ms,k=G.k,px=G.px,py=G.py,U=CM.vu!=null?CM.vu:CM.ur|0;
   ctx.fillStyle='rgba(4,8,8,.95)';ctx.fillRect(0,0,W,H);
   text('TACTICAL MAP',W/2,22,18,'#ffd24a');text('Scroll or pinch to zoom · drag to move · hover to reveal · tap a base to target · tap the sea for 📍',W/2,38,10,'#9fb27c','center','700');
   ctx.fillStyle='#0d3a63';ctx.fillRect(px,py,ms,ms);ctx.save();ctx.beginPath();ctx.rect(px,py,ms,ms);ctx.clip();
@@ -8409,7 +8409,7 @@ function cmDrawMap(){
   {const Z=cmZoomR();btn(Z.inn,'+','#ffd24a','rgba(0,0,0,.6)',18);btn(Z.out,'−','#ffd24a','rgba(0,0,0,.6)',18);btn(Z.me,'◎','#80ffdb','rgba(0,0,0,.6)',14);text('×'+(CM.mapZ||1).toFixed(1),Z.out.x+18,Z.me.y+48,10,'#ffd24a','center','800')}
   {let row=0;for(const m of Object.values(CM.mates||{})){const col=m.foe?'#ff4d5e':['#80ffdb','#ffd166','#ff9ff3'][row++%3];ctx.save();ctx.translate(x0+m.x*k,y0+m.y*k);ctx.rotate(m.a);ctx.fillStyle=col;ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(6,6);ctx.lineTo(0,3);ctx.lineTo(-6,6);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();text(m.nm,x0+m.x*k,y0+m.y*k-12,10,col,'center','800')}}
   ctx.save();ctx.translate(x0+p.x*k,y0+p.y*k);ctx.rotate(p.a);ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(6,6);ctx.lineTo(0,3);ctx.lineTo(-6,6);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();text('YOU',x0+p.x*k,y0+p.y*k-12,10,'#fff','center','800');
-  text('🗺 REGION '+(U+1)+' / '+CM_TH.length+' · AREA '+(CM.areaMax||1)+' / '+AREA_N+' · capture every base in your area to lift the fog',W/2,py-8,10,'#9fd86b','center','800');
+  text('🗺 REGION '+(U+1)+' / '+CM_TH.length+' · AREA '+(CM.va||CM.areaMax||1)+' / '+AREA_N+((CM.ownKey|0)<(CM.zoneA|0)?' · 🤝 shared with your friend':' · capture every base in your area to lift the fog'),W/2,py-8,10,'#9fd86b','center','800');
   const ly=py+ms+14;cmMapKeyDraw(G);
   text(CM.air.length+' enemy aircraft in range · '+CM.bases.filter(b=>b.team===1&&b.reg<=U).length+' enemy bases left in your regions',W/2,ly+18,10,'#9fb27c','center','700');
   if(NET.ok&&CM.mates&&Object.keys(CM.mates).length){const sw=(W-G.ms)/2-16;if(sw>=180)bfBoard(8,G.py,Math.min(300,sw),true);else bfBoard(G.px+8,G.py+8,250,true)}
@@ -8692,17 +8692,23 @@ function cmAreaUpd(){
     if(U>was){const T=CM_TH[U];cmBanner('🗺 NEW REGION UNLOCKED: '+T.n+(T.x?' · EXTREME':''),6);cmRadio('COMMAND: The way to '+T.n.replace('☠ ','')+' is open! Its airfields are now yours. Fly there and push on!');bank+=2000*U}
     else{cmBanner('🗺 NEW AREA UNLOCKED! Area '+A+' of '+AREA_N,5);cmRadio('COMMAND: Great work! The fog is lifting, more enemy bases ahead!');bank+=500*(A-1)}
     sfx('pu',500,.8,'triangle',.08,800);saveAll();cmSave()}
-  const key=U*10+A;if(CM.zoneA!==key){CM.zoneA=key;cmZonesBuild()}
+  /* playing online together: everybody sees the map as far as the most advanced player in the room has unlocked it.
+     This only changes what you can SEE and fly to; your own saved progress stays yours. */
+  let key=U*10+A;CM.ownKey=key;
+  if(NET.ok&&CM.mates)for(const m of Object.values(CM.mates)){const k=m.r&&m.r.cm&&m.r.cm[10];if(typeof k==='number'&&k>key&&k<1000)key=k}
+  if(key>U*10+A&&!CM.shareTold){CM.shareTold=1;cmBanner('🤝 Map shared: you can fly everywhere your friend has unlocked!',4.5)}
+  CM.vu=Math.floor(key/10);CM.va=key%10;
+  if(CM.zoneA!==key){CM.zoneA=key;cmZonesBuild()}
 }
 function cmZonesBuild(){
-  const U=CM.ur|0,A=CM.areaMax||1,Z=[];
+  const U=CM.vu!=null?CM.vu:CM.ur|0,A=CM.va||CM.areaMax||1,Z=[];
   const corr=(a,b)=>{const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/ZONE_C);for(let i=1;i<n;i++)Z.push({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n,r:ZONE_C})};
   for(const b of CM.bases){b.locked=b.reg>U||(b.reg===U&&cmAreaOf(b)>A);for(const t of b.targets||[])t.lockB=b}
   for(const b of CM.bases){if(b.locked)continue;Z.push({x:b.x,y:b.y,r:ZONE_R});const h=cmHubOf(b.reg);if(h&&h!==b)corr(h,b)}
   for(let r=1;r<=U;r++){const a=cmHubOf(r-1),b=cmHubOf(r);if(a&&b)corr(a,b)}
   CM.zones=Z;
 }
-function cmInZone(x,y){if(!CM.zones||(CM.areaMax||1)>=AREA_N&&!CM.bases.some(b=>b.locked))return true;for(const z of CM.zones)if(Math.hypot(x-z.x,y-z.y)<z.r)return true;return false}
+function cmInZone(x,y){if(!CM.zones||(CM.va||CM.areaMax||1)>=AREA_N&&!CM.bases.some(b=>b.locked))return true;for(const z of CM.zones)if(Math.hypot(x-z.x,y-z.y)<z.r)return true;return false}
 function cmZoneClamp(p){
   if(cmInZone(p.x,p.y)||CM.photo||CM.rp)return;
   let best=null,bd=1e9;for(const z of CM.zones){const d=Math.hypot(p.x-z.x,p.y-z.y)-z.r;if(d<bd){bd=d;best=z}}if(!best)return;
